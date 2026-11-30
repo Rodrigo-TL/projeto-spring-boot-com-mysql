@@ -257,14 +257,10 @@ Foram realizadas consultas diretamente no MySQL Workbench para verificar:
 - A exclusão dos registros utilizados nos testes de regressão.
 - A preservação dos registros cadastrados anteriormente.
 
-### Testes automatizados
-
-O `pom.xml` já inclui a dependência `spring-boot-starter-test`. A implementação de uma suíte de testes automatizados para controllers, services e persistência permanece prevista no roadmap.
 
 ### Testes automatizados
 
 O `pom.xml` já inclui a dependência `spring-boot-starter-test`, porém a criação e a execução de uma suíte de testes automatizados de controllers, serviços e persistência ainda fazem parte do roadmap.
-
 
 ## 🔄 Roadmap de evolução
 
