@@ -2,7 +2,7 @@
 
 API REST desenvolvida em **Java 21 e Spring Boot** para gerenciamento de alunos e usuários, com operações CRUD e persistência em **MySQL** por meio de **Spring Data JPA / Hibernate**.
 
-> **Status:** CRUD funcional para as duas entidades, com testes manuais realizados no Postman e verificações de persistência no MySQL Workbench. O projeto está em evolução; validação de entrada, testes automatizados e melhorias arquiteturais ainda estão planejados.
+> **Status:** CRUD funcional para as duas entidades, com arquitetura em camadas (Controller, Service e Repository), injeção de dependências via construtor e 16 testes manuais de regressão realizados no Postman. A persistência dos dados foi verificada no MySQL Workbench. O projeto está em evolução, com DTOs, validação de entrada, tratamento centralizado de exceções e testes automatizados previstos no roadmap.
 
 ## 📌 Sobre o projeto
 
@@ -15,6 +15,11 @@ O projeto teve origem na formação de **Desenvolvedor Java do SENAI** e vem sen
 - Respostas HTTP `201` para cadastros, `200` para consultas e atualizações, `204` para exclusões bem-sucedidas e `404` quando o ID solicitado não existe.
 - Persistência de dados em banco MySQL local.
 - Configuração da conexão com o banco por variáveis de ambiente.
+- Separação de responsabilidades por meio das camadas Controller, Service e Repository.
+- Injeção de dependências via construtor nos controllers e services.
+- Tratamento de registros inexistentes na camada Service.
+- Validação funcional da arquitetura por meio de testes manuais de regressão.
+
 
 ## 🚀 Tecnologias utilizadas
 
@@ -27,9 +32,31 @@ O projeto teve origem na formação de **Desenvolvedor Java do SENAI** e vem sen
 - Maven e Maven Wrapper
 - Postman e MySQL Workbench (ferramentas utilizadas nos testes manuais)
 
+
 ## 🏗️ Estrutura do projeto
 
-A aplicação utiliza uma estrutura inicial em camadas, na qual os controllers acessam diretamente os repositories. A introdução de uma camada `service` está prevista no roadmap.
+A aplicação utiliza uma arquitetura em camadas, com separação de responsabilidades entre Controller, Service e Repository, favorecendo a manutenção, a organização e a testabilidade do código.
+
+### Responsabilidades das camadas
+
+- **Controller:** recebe as requisições HTTP, define os endpoints REST e delega as operações à camada Service.
+- **Service:** centraliza a lógica de aplicação, as operações CRUD e o tratamento de registros inexistentes.
+- **Repository:** realiza o acesso aos dados por meio do Spring Data JPA.
+- **Entity:** representa as entidades persistidas no banco de dados relacional.
+
+A injeção de dependências é realizada via construtor nos controllers e services, tornando as dependências explícitas e facilitando a implementação futura de testes automatizados.
+
+### Fluxo de uma requisição
+
+```mermaid
+flowchart LR
+    A[Cliente HTTP] --> B[Controller]
+    B --> C[Service]
+    C --> D[Repository]
+    D --> E[(MySQL)]
+```
+
+### Organização dos pacotes
 
 ```text
 src/main/
@@ -43,11 +70,13 @@ src/main/
 │   ├── repository/
 │   │   ├── AlunoRepository.java
 │   │   └── UsuarioRepository.java
+│   ├── service/
+│   │   ├── AlunoService.java
+│   │   └── UsuarioService.java
 │   └── ProjetoSpringBootComMysqlApplication.java
 └── resources/
     └── application.properties
 ```
-
 ## 🔌 Endpoints da API
 
 A URL-base utilizada no ambiente local é `http://localhost:8080`.
@@ -193,11 +222,16 @@ GET http://localhost:8080/alunos
 GET http://localhost:8080/usuarios
 ```
 
+
 ## 🧪 Testes e validações
 
-### Testes manuais realizados
+### Compilação do projeto
 
-As operações CRUD de ambas as entidades foram exercitadas no **Postman**, com os seguintes cenários:
+Após a refatoração arquitetural e a implementação da camada Service, o projeto foi compilado com Java 21 por meio do Maven Wrapper, obtendo `BUILD SUCCESS`.
+
+### Testes manuais de regressão
+
+Após a implementação da camada Service e da injeção de dependências via construtor, foram realizados 16 testes manuais de regressão no Postman, sendo oito para cada entidade.
 
 | Cenário | Alunos | Usuários |
 | --- | --- | --- |
@@ -210,24 +244,50 @@ As operações CRUD de ambas as entidades foram exercitadas no **Postman**, com 
 | Exclusão de ID existente — `204 No Content` | Validado | Validado |
 | Exclusão de ID inexistente — `404 Not Found` | Validado | Validado |
 
-As alterações e exclusões foram verificadas no MySQL Workbench, e a compilação com **Java 21** foi concluída com `BUILD SUCCESS` pelo Maven Wrapper.
+**Resultado: 16 de 16 cenários de regressão aprovados.**
+
+Os testes verificaram a preservação do comportamento funcional da API após a refatoração arquitetural.
+
+### Validação da persistência
+
+Foram realizadas consultas diretamente no MySQL Workbench para verificar:
+
+- A persistência dos dados cadastrados.
+- A persistência da atualização do usuário utilizado nos testes.
+- A exclusão dos registros utilizados nos testes de regressão.
+- A preservação dos registros cadastrados anteriormente.
+
+### Testes automatizados
+
+O `pom.xml` já inclui a dependência `spring-boot-starter-test`. A implementação de uma suíte de testes automatizados para controllers, services e persistência permanece prevista no roadmap.
 
 ### Testes automatizados
 
 O `pom.xml` já inclui a dependência `spring-boot-starter-test`, porém a criação e a execução de uma suíte de testes automatizados de controllers, serviços e persistência ainda fazem parte do roadmap.
 
-## 🔄 Próximas melhorias
 
-- Introduzir uma camada `Service` para separar a lógica de aplicação dos controllers.
-- Adotar injeção de dependências via construtor.
-- Criar DTOs para entrada e saída de dados.
-- Adicionar validações com Bean Validation (`@Valid`, `@NotBlank`, etc.).
-- Centralizar o tratamento de exceções com `@RestControllerAdvice`.
-- Criar testes automatizados com JUnit 5, Mockito e MockMvc.
-- Publicar e documentar uma coleção de requisições do Postman.
-- Documentar os endpoints com OpenAPI/Swagger.
-- Revisar a política de CORS, a gestão de credenciais e as dependências do projeto.
-- Adotar migrações versionadas do banco de dados com Flyway ou Liquibase.
+## 🔄 Roadmap de evolução
+
+### Melhorias concluídas
+
+- [x] Implementar CRUD completo para alunos e usuários.
+- [x] Padronizar os códigos de status HTTP.
+- [x] Configurar credenciais do banco por variáveis de ambiente.
+- [x] Implementar a camada Service.
+- [x] Adotar injeção de dependências via construtor.
+- [x] Realizar testes manuais de regressão após a refatoração.
+- [x] Validar a persistência dos dados no MySQL.
+
+### Próximas melhorias
+
+- [ ] Criar DTOs para entrada e saída de dados.
+- [ ] Adicionar validações com Bean Validation (`@Valid`, `@NotBlank`, etc.).
+- [ ] Centralizar o tratamento de exceções com `@RestControllerAdvice`.
+- [ ] Criar testes automatizados com JUnit 5, Mockito e MockMvc.
+- [ ] Publicar e documentar uma coleção de requisições do Postman.
+- [ ] Documentar os endpoints com OpenAPI/Swagger.
+- [ ] Revisar a política de CORS, a gestão de credenciais e as dependências do projeto.
+- [ ] Adotar migrações versionadas do banco de dados com Flyway ou Liquibase.
 
 ## 🎓 Contexto acadêmico e portfólio
 

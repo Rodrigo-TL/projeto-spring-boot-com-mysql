@@ -1,77 +1,51 @@
+
 package com.example.projetospringbootcommysql.controller;
 
 import com.example.projetospringbootcommysql.entity.UsuarioEntity;
-import com.example.projetospringbootcommysql.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.example.projetospringbootcommysql.service.UsuarioService;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/usuarios")
-@CrossOrigin(origins = "*") // Permite requisições HTTP do FRONT-END
+@CrossOrigin(origins = "*")
 public class UsuarioController {
 
-    @Autowired // ela simplifica uma insntância.
-    private UsuarioRepository comandos;
-    //É como se escrevesse:
-    // UsuarioRepository comandos = new UsuarioRepository();
-    // automáticamente
+    private final UsuarioService usuarioService;
+
+    public UsuarioController(UsuarioService usuarioService) {
+        this.usuarioService = usuarioService;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioEntity salvarUsuario(
-            @RequestBody UsuarioEntity usuario){
-        return comandos.save(usuario);
-        // INSERT INTO usuario_entity VALUES("João", "joao@gmail.com");
+    public UsuarioEntity salvarUsuario(@RequestBody UsuarioEntity usuario) {
+        return usuarioService.salvarUsuario(usuario);
     }
 
     @GetMapping
-    public List<UsuarioEntity> listarUsuarios(){
-        // retornar todos os valores da tabela
-        // usuario_entity
-        return comandos.findAll();
-        // SELECT * FROM usuario_entity;
+    public List<UsuarioEntity> listarUsuarios() {
+        return usuarioService.listarUsuarios();
     }
-    // GET - Buscar Usuario por ID
+
     @GetMapping("/{id}")
     public UsuarioEntity buscarUsuarioPorId(@PathVariable Long id) {
-        return comandos.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuario não encontrado"
-                ));
+        return usuarioService.buscarUsuarioPorId(id);
     }
+
     @PutMapping("/{id}")
     public UsuarioEntity atualizarUsuario(
             @PathVariable Long id,
             @RequestBody UsuarioEntity usuarioAtualizado) {
 
-        UsuarioEntity usuarioAtual = comandos.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuario não encontrado"
-                ));
-
-        usuarioAtual.setNome(usuarioAtualizado.getNome());
-        usuarioAtual.setEmail(usuarioAtualizado.getEmail());
-
-        return comandos.save(usuarioAtual);
+        return usuarioService.atualizarUsuario(id, usuarioAtualizado);
     }
-    // DELETE - Excluir Usuario por ID
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletarUsuario(@PathVariable Long id) {
-        UsuarioEntity usuario = comandos.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuario não encontrado"
-                ));
-
-        comandos.delete(usuario);
+        usuarioService.deletarUsuario(id);
     }
 }
-
-
-

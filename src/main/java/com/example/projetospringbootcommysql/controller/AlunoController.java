@@ -1,11 +1,10 @@
+
 package com.example.projetospringbootcommysql.controller;
 
 import com.example.projetospringbootcommysql.entity.AlunoEntity;
-import com.example.projetospringbootcommysql.repository.AlunoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.example.projetospringbootcommysql.service.AlunoService;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -14,61 +13,39 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class AlunoController {
 
-    @Autowired
-    private AlunoRepository comandos;
+    private final AlunoService alunoService;
 
-    // 1. POST - Cadastrar Aluno
+    public AlunoController(AlunoService alunoService) {
+        this.alunoService = alunoService;
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AlunoEntity cadastrarAluno(@RequestBody AlunoEntity novoAluno) {
-        return comandos.save(novoAluno);
+        return alunoService.cadastrarAluno(novoAluno);
     }
 
-    // 2. GET - Listar Todos os Alunos
     @GetMapping
     public List<AlunoEntity> listarAlunos() {
-        return comandos.findAll();
+        return alunoService.listarAlunos();
     }
 
-    // GET - Buscar Aluno por ID
     @GetMapping("/{id}")
     public AlunoEntity buscarAlunoPorId(@PathVariable Long id) {
-        return comandos.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Aluno não encontrado"
-                ));
+        return alunoService.buscarAlunoPorId(id);
     }
-    // 3. PUT - Atualizar Aluno por ID
+
     @PutMapping("/{id}")
-    public AlunoEntity atualizarAluno(@PathVariable Long id, @RequestBody AlunoEntity alunoAtualizado) {
-        AlunoEntity alunoAtual = comandos.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Aluno não encontrado"
-                ));
+    public AlunoEntity atualizarAluno(
+            @PathVariable Long id,
+            @RequestBody AlunoEntity alunoAtualizado) {
 
-        alunoAtual.setNome(alunoAtualizado.getNome());
-        alunoAtual.setIdade(alunoAtualizado.getIdade());
-        alunoAtual.setRegistroAluno(alunoAtualizado.getRegistroAluno());
-        alunoAtual.setEmailInstitucional(alunoAtualizado.getEmailInstitucional());
-        alunoAtual.setTurma(alunoAtualizado.getTurma());
-        alunoAtual.setPeriodo(alunoAtualizado.getPeriodo());
-        alunoAtual.setApresentacao(alunoAtualizado.getApresentacao());
-
-        return comandos.save(alunoAtual);
+        return alunoService.atualizarAluno(id, alunoAtualizado);
     }
 
-    // 4. DELETE - Deletar Aluno por ID
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletarAluno(@PathVariable Long id) {
-        AlunoEntity aluno = comandos.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Aluno não encontrado"
-                ));
-
-        comandos.delete(aluno);
+        alunoService.deletarAluno(id);
     }
 }
